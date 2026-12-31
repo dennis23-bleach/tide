@@ -20,7 +20,10 @@ sea rises while you focus and goes back out while you rest.
    countdown and the tide for as long as the user likes, and says so. Skipping
    goes to the full rest, or on to the next focus. Pause is one round button
    next to the countdown, with a pause or a play symbol.
-6. **Finish.** A warm message after the last rest, and a way to start again.
+6. **Finish.** After the last rest the boat sails right and a shore comes into
+   view: a small island with a beach, a cottage and a lighthouse. The boat stops
+   beside it, next to a warm message and a way to start again. Starting again
+   sails on past the island. Ending early skips the shore.
 7. **No sound.**
 
 ## Captivating
