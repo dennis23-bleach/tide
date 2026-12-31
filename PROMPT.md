@@ -13,7 +13,8 @@ sea rises while you focus and goes back out while you rest.
 2. **Pomodoro.** Each cycle is one focus, then one rest, exactly as long as the
    user chose. The last cycle has its rest too.
 3. **The tide is the clock.** It reaches the top exactly when focus ends, and
-   the bottom exactly when the break ends. No ticking numbers.
+   the bottom exactly when the break ends.
+   **Time left** is always shown too: a large countdown, also in the tab title.
 4. **Progress.** Always clear which cycle this is and how many are left.
 5. **Stop or skip.** End the session early, or skip a break.
 6. **Finish.** A warm message after the last rest, and a way to start again.
@@ -25,6 +26,9 @@ sea rises while you focus and goes back out while you rest.
 9. A small sailboat that truly rides the front wave. It crosses the page as you
    focus and sails home as you rest. It stays on the wave and faces the way it
    sails at all times, also when a break is skipped or a session ends early.
+   Nothing ever covers it: during a session the middle of the page is empty, and
+   the countdown sits under the water, bottom right on computers and along the
+   bottom on phones.
 10. The sea has life in it: fish, then a whale near the bottom. They only come
     into view when the water is deep enough, so the end of a focus is a reward.
 11. All of it slow and in quiet blues. It should be lovely to glance at and

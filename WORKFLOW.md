@@ -1,13 +1,9 @@
 # Workflow
 
-- [x] **1. Update the prompt:** any focus and rest time can be typed.
-- [x] **2. Page.** A box for each time that looks editable, is easy to tap and
-      still fits the smallest phones.
-- [x] **3. Logic.** Box and slider follow each other. Empty, zero, too big and
-      decimal entries settle on something sensible.
-- [x] **4. Fix the boat** sinking and stuttering after skipping or ending early:
-      measure it, move sea and boat together, measure again.
-- [x] **5. Test in a real browser.** Typed times, limits, bad input, the boat on
-      every frame, all 18 screen sizes, and everything from before.
-- [x] **6. Fix the missing last rest.** Every cycle is a focus and a rest. Run
-      whole sessions in real time, not only with a simulated clock.
+- [x] **1. Update the prompt:** time left is always clear, the boat always in view.
+- [x] **2. Countdown.** Large, in the water and in the tab title.
+- [x] **3. Clear the middle.** Short labels only, no card over the boat.
+- [x] **4. Boat.** Bigger, a blue sail, whole boat visible at high tide.
+- [x] **5. Test in a real browser.** Countdown to the second, nothing over the
+      boat on 18 screen sizes, and everything from before.
+- [x] **6. Look at it** on computer and phone, at low, middle and high tide.
