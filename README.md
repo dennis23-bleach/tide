@@ -1,2 +1,2 @@
-# tide
+# Pomotide
 pomodoro site

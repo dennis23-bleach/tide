@@ -1,6 +1,6 @@
 # Prompt
 
-Build **Tide**, a very light pomodoro site where the ocean is the clock. The
+Build **Pomotide**, a very light pomodoro site where the ocean is the clock. The
 sea rises while you focus and goes back out while you rest.
 
 ## Must do
