@@ -52,7 +52,7 @@ sea rises while you focus and goes back out while you rest.
 
 17. No unrequested features. Specifically not: sound, pause, statistics,
     history, task lists, saved settings, themes, notifications.
-18. Runs on this PC only. Tracked in a local git repo, not deployed anywhere.
+18. Hosted for free on GitHub Pages, straight from the main branch.
 
 ## Needed for it to "just work"
 
