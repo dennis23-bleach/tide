@@ -281,7 +281,7 @@ function plan() {
   const phases = [];
   for (let cycle = 1; cycle <= cycles; cycle++) {
     phases.push({ name: 'focus', cycle, minutes: focus });
-    if (cycle < cycles) phases.push({ name: 'break', cycle, minutes: rest });
+    phases.push({ name: 'break', cycle, minutes: rest });
   }
   return { cycles, phases };
 }

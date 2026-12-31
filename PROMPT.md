@@ -11,12 +11,12 @@ sea rises while you focus and goes back out while you rest.
    quickly with a slider. The two always agree, and a mistyped time never
    breaks the page.
 2. **Pomodoro.** Each cycle is one focus, then one rest, exactly as long as the
-   user chose. No rest after the last cycle.
+   user chose. The last cycle has its rest too.
 3. **The tide is the clock.** It reaches the top exactly when focus ends, and
    the bottom exactly when the break ends. No ticking numbers.
 4. **Progress.** Always clear which cycle this is and how many are left.
 5. **Stop or skip.** End the session early, or skip a break.
-6. **Finish.** A warm message after the last cycle, and a way to start again.
+6. **Finish.** A warm message after the last rest, and a way to start again.
 7. **No sound.**
 
 ## Captivating

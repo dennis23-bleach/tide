@@ -9,3 +9,5 @@
       measure it, move sea and boat together, measure again.
 - [x] **5. Test in a real browser.** Typed times, limits, bad input, the boat on
       every frame, all 18 screen sizes, and everything from before.
+- [x] **6. Fix the missing last rest.** Every cycle is a focus and a rest. Run
+      whole sessions in real time, not only with a simulated clock.
