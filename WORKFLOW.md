@@ -1,9 +1,7 @@
 # Workflow
 
-- [x] **1. Update the prompt:** one round pause and play button.
-- [x] **2. Remove** the filling circles from the session.
-- [x] **3. Round button** where the circles were, easy to tap, named for screen
-      readers.
-- [x] **4. Space out** Skip and End early on every screen.
-- [x] **5. Test in a real browser**, all 18 screen sizes and everything from before.
-- [x] **6. Look at it.**
+- [x] **1. Update the prompt:** one range, 1 to 99, for box and slider.
+- [x] **2. Same limits** in both places, for focus and rest.
+- [x] **3. Test in a real browser.** Every minute from 1 to 99 both ways, both
+      ends, mistyped times, and everything from before.
+- [x] **4. Look at it.**

@@ -7,9 +7,9 @@ sea rises while you focus and goes back out while you rest.
 
 1. **The user decides** the focus time, the rest time and the number of cycles
    (1 to 8), and sees how long that takes in all. It starts at the classic 25,
-   5 and 4. Times are typed (any whole number from 1 to 240 minutes) or picked
-   quickly with a slider. The two always agree, and a mistyped time never
-   breaks the page.
+   5 and 4. Times are typed or picked with a slider. Box and slider cover the
+   same range, 1 to 99 minutes, one minute at a time, and always agree. A
+   mistyped time never breaks the page.
 2. **Pomodoro.** Each cycle is one focus, then one rest, exactly as long as the
    user chose. The last cycle has its rest too.
 3. **The tide is the clock.** It reaches the top exactly when focus ends, and

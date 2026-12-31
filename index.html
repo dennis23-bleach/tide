@@ -298,12 +298,12 @@ body::before {
     <p>Focus as it rises, rest as it falls.</p>
     <div id="times">
       <div>
-        <label>Focus <input id="focus" type="number" inputmode="numeric" min="1" max="240" value="25" autocomplete="off"> min</label>
-        <input id="focus-slider" type="range" aria-label="Focus minutes" min="5" max="90" step="5" value="25" autocomplete="off">
+        <label>Focus <input id="focus" type="number" inputmode="numeric" min="1" max="99" value="25" autocomplete="off"> min</label>
+        <input id="focus-slider" type="range" aria-label="Focus minutes" min="1" max="99" value="25" autocomplete="off">
       </div>
       <div>
-        <label>Rest <input id="rest" type="number" inputmode="numeric" min="1" max="240" value="5" autocomplete="off"> min</label>
-        <input id="rest-slider" type="range" aria-label="Rest minutes" min="1" max="30" value="5" autocomplete="off">
+        <label>Rest <input id="rest" type="number" inputmode="numeric" min="1" max="99" value="5" autocomplete="off"> min</label>
+        <input id="rest-slider" type="range" aria-label="Rest minutes" min="1" max="99" value="5" autocomplete="off">
       </div>
     </div>
     <fieldset><legend id="cycles"></legend><div id="picker"></div></fieldset>
@@ -325,7 +325,7 @@ body::before {
 
 <script>
 const $ = (id) => document.getElementById(id);
-const MINUTE = 60000, LONGEST = 240;
+const MINUTE = 60000, LONGEST = 99;
 const times = { focus: 25, rest: 5 }; // the last good entries
 let session, ticker, level = 0, depth = 0, glide = 0; // glide: the frame being waited for, or 0
 
