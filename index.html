@@ -20,6 +20,8 @@
   --span: 1; /* how much of one wave fits across the screen */
   --amp: 1; /* height of the waves */
   --level: 0; /* the tide, from 0 (low) to 1 (high) */
+  --pan: 0; /* how far the scene has rushed forward, in crossings by the boat */
+  --moon: 0; /* 0 is a moon in the middle, 1 is the next one */
   --depth: 0; /* 0 on the home page, 1 in a session, when low tide has to cover the panel */
   --panel: 9rem; /* room for the countdown under the waves */
   --boat: 5.25rem;
@@ -197,13 +199,18 @@ label { display: block; white-space: nowrap; }
 
 /* Moon */
 
-body::before {
-  content: "";
+#moon {
+  --disc: min(40rem, 82dvh, 130vw);
   position: fixed;
   z-index: -2;
+  inset: 0;
+  transform: translateX(calc(var(--moon) * -1 * (100vw + var(--disc))));
+}
+#moon i {
+  position: absolute;
   top: 50%;
   left: 50%;
-  width: min(40rem, 82dvh, 130vw);
+  width: var(--disc);
   aspect-ratio: 1;
   border-radius: 50%;
   background: linear-gradient(var(--mist), #f3f9fd 80%);
@@ -211,18 +218,21 @@ body::before {
   translate: -50% -50%;
   animation: breathe 9s ease-in-out infinite alternate;
 }
+#moon i + i { left: calc(150vw + var(--disc)); } /* the next moon, waiting ahead */
 
 /* Sea */
 
 #sea {
+  /* Rushing forward is time running ahead, for everything in the water alike */
+  --ahead: calc(24s * var(--span) * (1 - 2 * var(--edge)) * var(--pan));
   position: fixed;
   z-index: -1;
   inset: 0 0 auto;
   height: 100dvh;
   transform: translateY(calc(var(--top-gap) + (1 - var(--level)) * (100dvh - var(--top-gap) - var(--low) - var(--depth) * (var(--bottom) - var(--low)))));
 }
-[data-phase] :is(#sea, #boat) { transition: transform .25s linear; }
-.glide[data-phase] :is(#sea, #boat) { transition: none; }
+[data-phase] :is(#sea, #boat, #moon) { transition: transform .25s linear; }
+.glide[data-phase] :is(#sea, #boat, #moon) { transition: none; }
 
 .wave { position: absolute; inset: var(--top) 0 0; color: var(--color); }
 .wave::after { content: ""; position: absolute; inset: calc(var(--size) - 1px) 0 0; background: currentColor; }
@@ -232,7 +242,7 @@ body::before {
   width: calc(200% / var(--span));
   height: var(--size);
   fill: currentColor;
-  animation: drift var(--time) var(--from) linear infinite;
+  animation: drift var(--time) calc(var(--from) - var(--ahead)) linear infinite;
 }
 
 /* The boat follows the same curve as the front wave (size 4rem, 24s, from -5s) */
@@ -245,14 +255,11 @@ body::before {
   display: block;
   width: var(--boat);
   margin: calc(var(--boat) * -.824) 0 0 calc(var(--boat) * -.5);
-  transition: scale 1s;
   animation: bob 24s infinite, tilt 24s ease-in-out infinite;
-  animation-delay: calc(-1s * (5 + 24 * var(--span) * (var(--edge) + var(--level) * (1 - 2 * var(--edge)))));
+  animation-delay: calc(-1s * (5 + 24 * var(--span) * (var(--edge) + var(--level) * (1 - 2 * var(--edge)))) - var(--ahead));
 }
-:is([data-phase=break], [data-sail=home]) #boat svg { scale: -1 1; }
-[data-sail=out] #boat svg { scale: 1 1; }
 
-.swim { position: absolute; left: 0; overflow: visible; animation: swim var(--time) var(--from) linear infinite; }
+.swim { position: absolute; left: 0; overflow: visible; animation: swim var(--time) calc(var(--from) - var(--ahead)) linear infinite; }
 
 @keyframes arrive { from { opacity: 0; translate: 0 1rem; } }
 @keyframes breathe { to { scale: 1.04; } }
@@ -271,11 +278,12 @@ body::before {
   65% { rotate: -9deg; }
   84% { rotate: 6deg; }
 }
-@media (prefers-reduced-motion: reduce) { *, ::before { animation-play-state: paused !important; } section { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before { animation-play-state: paused !important; } section { animation: none !important; } #sea { --ahead: 0s; } #moon { transform: none; } }
 </style>
 </head>
 <body>
 
+<div id="moon" aria-hidden="true"><i></i><i></i></div>
 <div id="sea" aria-hidden="true">
   <div class="wave" style="--top:0rem; --size:calc(6rem * var(--amp)); --color:var(--mist); --time:46s; --from:0s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path id="w" d="M0 84C190 84 200 18 310 18S450 94 640 94 800 36 890 36 1020 84 1200 84C1390 84 1400 18 1510 18S1650 94 1840 94 2000 36 2090 36 2220 84 2400 84V121H0Z"/></svg></div>
   <div class="wave" style="--top:calc(1.5rem * var(--amp)); --size:calc(5rem * var(--amp)); --color:var(--sky); --time:34s; --from:-12s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><use href="#w"/></svg></div>
@@ -327,7 +335,8 @@ body::before {
 const $ = (id) => document.getElementById(id);
 const MINUTE = 60000, LONGEST = 99;
 const times = { focus: 25, rest: 5 }; // the last good entries
-let session, ticker, level = 0, depth = 0, glide = 0; // glide: the frame being waited for, or 0
+let session, ticker, glide = 0; // glide: the frame being waited for, or 0
+let scene = { level: 0, depth: 0, pan: 0, moon: 0 };
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -378,9 +387,16 @@ function tick() {
   const phase = session.phases.find(({ minutes }) => (over -= minutes * MINUTE) < 0);
   if (!phase) return finish();
   session.left = -over;
-  const done = 1 + over / (phase.minutes * MINUTE);
   const focusing = phase.name === 'focus';
-  setTide(focusing ? done : 1 - done, session.paused ? 0 : (focusing ? 1 : -1) / (phase.minutes * MINUTE));
+  if (phase !== session.phase) {
+    session.phase = phase;
+    session.moon = Math.ceil(scene.moon);
+  }
+  // Focus rises steadily. Rest starts and ends gently, and brings the next moon.
+  setScene((later) => {
+    const done = Math.min(1, 1 + (over + (session.paused ? 0 : later)) / (phase.minutes * MINUTE));
+    return focusing ? { level: done, moon: session.moon } : { level: 1 - ease(done), moon: session.moon + ease(done) };
+  });
   const name = focusing ? 'Focus' : 'Rest';
   const label = session.paused ? `${name} paused` : `${name} ${phase.cycle} of ${session.cycles}`;
   if (label !== session.label) {
@@ -405,7 +421,7 @@ function clock(ms) {
 
 function finish() {
   clearInterval(ticker);
-  setTide(0, 0, 0);
+  setScene(() => ({ level: 0, moon: Math.ceil(scene.moon) }), 0);
   show('done', 'All done', `That was ${count(session.cycles, 'cycle')}. Enjoy the shore.`);
 }
 
@@ -427,7 +443,7 @@ function skip() {
 
 function stop() {
   clearInterval(ticker);
-  setTide(0, 0, 0);
+  setScene(() => ({ level: 0, moon: Math.ceil(scene.moon) }), 0);
   show('');
 }
 
@@ -440,43 +456,54 @@ function show(phase, title = '', note = '') {
   $('note').textContent = note;
 }
 
-function place(toLevel, toDepth) {
-  level = toLevel;
-  depth = toDepth;
-  $('sea').style.setProperty('--level', level);
-  $('sea').style.setProperty('--depth', depth);
+const ease = (t) => t * t * (3 - 2 * t);
+
+function place(next) {
+  const newMoon = Math.floor(next.moon) > Math.floor(scene.moon);
+  scene = next;
+  for (const name of ['level', 'depth', 'pan']) $('sea').style.setProperty(`--${name}`, scene[name]);
+  // Once the next moon is in the middle it becomes this one, without being seen
+  // to move back: no transition for that one step.
+  if (newMoon) $('moon').style.transition = 'none';
+  $('moon').style.setProperty('--moon', scene.moon % 1);
+  if (newMoon) {
+    $('moon').getBoundingClientRect();
+    $('moon').style.transition = '';
+  }
 }
 
 function endGlide() {
   cancelAnimationFrame(glide);
   glide = 0;
   document.body.classList.remove('glide');
-  delete document.body.dataset.sail;
 }
 
-// Small steps are smoothed by CSS. Big jumps, like skipping a break, glide to
-// where the tide will be when the glide ends, and ticks wait until then. The
-// glide is drawn frame by frame, so the boat never loses its place on the wave.
-function setTide(to, speed, toDepth = 1) {
-  if (toDepth && glide) return;
+// "at" tells what the scene looks like now, or some time later. Small steps are
+// smoothed by CSS. Big jumps, like skipping a rest, glide to where things will be
+// when the glide ends, and ticks wait until then. The glide is drawn frame by
+// frame, so the boat never loses its place on the wave. When the boat has to go
+// back, the water streams past just as fast, so it still sails forward.
+function setScene(at, depth = 1) {
+  if (depth && glide) return;
   endGlide();
-  const from = level, fromDepth = depth;
-  const jump = toDepth !== depth || Math.abs(to - from) > 0.05;
+  const from = scene, to = { ...from, ...at(0), depth };
+  const jump = depth !== from.depth || Math.abs(to.level - from.level) > 0.05 || Math.abs(to.moon - from.moon) > 0.05;
   document.body.classList.toggle('glide', jump);
-  if (!jump) return place(to, toDepth);
+  if (!jump) return place(to);
 
-  const length = toDepth > depth ? 2000 : 4000;
-  const goal = Math.min(1, Math.max(0, to + speed * length));
-  document.body.dataset.sail = to < from ? 'home' : 'out';
+  const length = depth > from.depth ? 2000 : 4000;
+  const goal = { ...to, ...at(length) };
+  goal.pan += Math.max(0, from.level - goal.level);
   const began = performance.now();
   glide = requestAnimationFrame(function step(time) {
     const t = Math.min(1, Math.max(0, (time - began) / length));
-    const eased = t * t * (3 - 2 * t);
     if (t < 1) {
-      place(from + (goal - from) * eased, fromDepth + (toDepth - fromDepth) * eased);
+      const next = {};
+      for (const name in goal) next[name] = from[name] + (goal[name] - from[name]) * ease(t);
+      place(next);
       glide = requestAnimationFrame(step);
     } else {
-      place(goal, toDepth);
+      place(goal);
       endGlide();
     }
   });

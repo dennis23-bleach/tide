@@ -27,8 +27,11 @@ sea rises while you focus and goes back out while you rest.
 
 8. A big, pale moon behind the words, with the waves in front of it.
 9. A small sailboat that truly rides the front wave. It crosses the page as you
-   focus and sails home as you rest. It stays on the wave and faces the way it
-   sails at all times, also when a break is skipped or a session ends early.
+   focus. As you rest it keeps sailing forward while the scene moves on past
+   it: the moon drifts away behind, a new one comes up ahead, and the boat eases
+   down to where it began. It never turns round, never sails backwards through
+   the water and never leaves the wave, also when a rest is skipped or a session
+   ends early. The turn of the tide is gentle, with no sudden change of speed.
    Nothing ever covers it: during a session the middle of the page is empty, and
    the countdown sits under the water, bottom right on computers and along the
    bottom on phones.
