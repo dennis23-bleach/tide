@@ -21,7 +21,7 @@
   --amp: 1; /* height of the waves */
   --level: 0; /* the tide, from 0 (low) to 1 (high) */
   --depth: 0; /* 0 on the home page, 1 in a session, when low tide has to cover the panel */
-  --panel: 10rem; /* room for the countdown under the waves */
+  --panel: 9rem; /* room for the countdown under the waves */
   --boat: 5.25rem;
   --whale: min(17rem, 40dvh, 60vw);
   --bottom: calc(6.2rem * var(--amp) + var(--panel) + env(safe-area-inset-bottom, 0rem));
@@ -29,8 +29,8 @@
 }
 @media (max-height: 36rem) { :root { --amp: .6; --boat: 4.25rem; } }
 @media (max-width: 60rem) { :root { --span: .5; } }
-@media (max-width: 40rem) { :root { --edge: .14; --boat: 4.5rem; --panel: 9.5rem; } }
-@media (max-height: 30rem) and (min-width: 35rem) { :root { --panel: 5.75rem; } }
+@media (max-width: 40rem) { :root { --edge: .14; --boat: 4.5rem; --panel: 12.25rem; } }
+@media (max-height: 30rem) and (min-width: 35rem) { :root { --panel: 6.5rem; } }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -129,10 +129,10 @@ label { display: block; white-space: nowrap; }
   right: max(1.5rem, env(safe-area-inset-right));
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0rem));
   display: grid;
-  grid-template: "title stop stop" auto "clock clock buoys" auto / auto 1fr auto;
-  gap: .25rem 1rem;
+  grid-template: "title buoys" auto "clock buttons" auto / 1fr auto;
+  gap: .25rem 1.75rem;
   align-items: center;
-  padding: .75rem .75rem .75rem 1.5rem;
+  padding: .75rem 1rem .75rem 1.5rem;
   border-radius: 1.75rem;
   background: #124c7de6;
   color: #fff;
@@ -142,31 +142,49 @@ label { display: block; white-space: nowrap; }
 #title { grid-area: title; font-size: 1.25rem; white-space: nowrap; }
 #clock { grid-area: clock; font-size: 4rem; line-height: 1; font-variant-numeric: tabular-nums; }
 #clock.long { font-size: min(4rem, 11.5vw); } /* an hour or more */
-#stop { grid-area: stop; justify-self: end; white-space: nowrap; }
-[data-phase=done] #stop { justify-self: center; }
-#buoys { grid-area: buoys; justify-self: end; display: grid; grid-template-columns: repeat(4, 1.125rem); gap: .3rem; }
+.paused #clock { opacity: .55; }
+#buttons { grid-area: buttons; display: flex; gap: .4rem; }
+#buttons button { flex: 1 1 auto; padding-inline: 1rem; background: #ffffff26; font-size: 1rem; white-space: nowrap; }
+#buttons #pause { min-width: 5.75rem; background: #fff; color: var(--ink); }
+@media (hover: hover) { #buttons button:hover { background: #ffffff40; } #buttons #pause:hover { background: var(--mist); } }
+#session :focus-visible { outline-color: #fff; }
+[data-phase=done] #session :focus-visible { outline-color: var(--ocean); }
+#buoys { grid-area: buoys; justify-self: end; display: flex; flex-wrap: wrap; gap: .3rem; }
 #buoys i {
+  width: 1.125rem;
   height: 1.125rem;
   border: 2px solid #fff;
   border-radius: 50%;
   background: linear-gradient(var(--sky) 0 0) bottom / 100% calc(var(--full, 0) * 100%) no-repeat;
 }
-[data-phase=focus] #stop, [data-phase=break] #stop { padding-inline: 1.25rem; background: #fff; color: var(--ink); }
 [data-phase=done] #title { font-size: clamp(2.5rem, 12vw, 4.5rem); line-height: 1.2; }
 [data-phase=done] #note { margin: .5rem 0 1.5rem; color: var(--muted); }
-[data-phase=done] :is(#clock, #buoys), :is([data-phase=focus], [data-phase=break]) #note { display: none; }
+[data-phase=done] :is(#clock, #buoys, #buttons), :is([data-phase=focus], [data-phase=break]) :is(#note, #again) { display: none; }
 
-@media (max-width: 40rem) {
-  :is([data-phase=focus], [data-phase=break]) #session { left: 1rem; right: 1rem; bottom: calc(.75rem + env(safe-area-inset-bottom, 0rem)); }
+/* Upright phones */
+@media (max-width: 34.99rem), (max-width: 40rem) and (min-height: 30.01rem) {
+  :is([data-phase=focus], [data-phase=break]) #session {
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(.75rem + env(safe-area-inset-bottom, 0rem));
+    grid-template: "title buoys" auto "clock buoys" auto "buttons buttons" auto / 1fr auto;
+    column-gap: 1rem;
+    padding: .75rem;
+  }
+  #title, #clock { margin-left: .5rem; }
+  #buoys { max-width: 5.4rem; margin-right: .5rem; } /* four in a row */
+  #buttons { margin-top: .25rem; }
+  #buttons button { padding-inline: .6rem; }
   #clock:not(.long) { font-size: clamp(2.6rem, 15vw, 4rem); }
 }
 @media (max-height: 30rem) and (min-width: 35rem) {
-  :is([data-phase=focus], [data-phase=break]) #session { bottom: .75rem; grid-template: "title clock buoys stop" auto / auto auto auto auto; gap: .875rem; padding: .5rem .5rem .5rem 1.25rem; }
+  :is([data-phase=focus], [data-phase=break]) #session { bottom: .75rem; gap: 0 1.25rem; padding: .5rem .75rem .5rem 1.25rem; }
   #title { font-size: 1.1rem; }
   #clock:not(.long) { font-size: 2.75rem; }
   #clock.long { font-size: 2.25rem; }
 }
 
+@media (max-width: 24rem) { #stop span { display: none; } }
 @media (max-width: 24rem), (max-height: 30rem) { #times { gap: 1rem; } label { font-size: 1rem; } [type=number] { width: 3.375rem; } }
 
 /* Upright phones: one slider per row, as wide as the screen allows */
@@ -238,7 +256,8 @@ body::before {
   animation: bob 24s infinite, tilt 24s ease-in-out infinite;
   animation-delay: calc(-1s * (5 + 24 * var(--span) * (var(--edge) + var(--level) * (1 - 2 * var(--edge)))));
 }
-:is([data-phase=break], .homeward) #boat svg { scale: -1 1; }
+:is([data-phase=break], [data-sail=home]) #boat svg { scale: -1 1; }
+[data-sail=out] #boat svg { scale: 1 1; }
 
 .swim { position: absolute; left: 0; overflow: visible; animation: swim var(--time) var(--from) linear infinite; }
 
@@ -303,7 +322,12 @@ body::before {
     <div id="clock" role="timer"></div>
     <p id="note"></p>
     <div id="buoys" aria-hidden="true"></div>
-    <button id="stop"></button>
+    <div id="buttons">
+      <button id="pause"></button>
+      <button id="skip"></button>
+      <button id="stop">End<span> early</span></button>
+    </div>
+    <button id="again">Start again</button>
   </section>
 </main>
 
@@ -359,18 +383,22 @@ function start() {
 }
 
 function tick() {
-  let over = Date.now() - session.began;
+  let over = (session.paused || Date.now()) - session.began;
   const phase = session.phases.find(({ minutes }) => (over -= minutes * MINUTE) < 0);
   if (!phase) return finish();
   session.left = -over;
   const done = 1 + over / (phase.minutes * MINUTE);
   const focusing = phase.name === 'focus';
-  setTide(focusing ? done : 1 - done, (focusing ? 1 : -1) / (phase.minutes * MINUTE));
+  setTide(focusing ? done : 1 - done, session.paused ? 0 : (focusing ? 1 : -1) / (phase.minutes * MINUTE));
   fillBuoys(phase.cycle - 1 + (focusing ? done : 1));
-  if (phase !== session.phase) {
-    session.phase = phase;
-    session.label = `${focusing ? 'Focus' : 'Rest'} ${phase.cycle} of ${session.cycles}`;
-    show(phase.name, session.label, focusing ? 'End early' : 'Skip rest');
+  const name = focusing ? 'Focus' : 'Rest';
+  const label = session.paused ? `${name} paused` : `${name} ${phase.cycle} of ${session.cycles}`;
+  if (label !== session.label) {
+    session.label = label;
+    show(phase.name, label);
+    document.body.classList.toggle('paused', !!session.paused);
+    $('pause').textContent = session.paused ? 'Resume' : 'Pause';
+    $('skip').textContent = focusing ? 'Skip to rest' : 'Skip rest';
   }
   $('clock').textContent = clock(session.left);
   $('clock').className = session.left > 60 * MINUTE ? 'long' : '';
@@ -388,28 +416,38 @@ function finish() {
   clearInterval(ticker);
   setTide(0, 0, 0);
   fillBuoys(session.cycles);
-  show('done', 'All done', 'Start again', `That was ${count(session.cycles, 'cycle')}. Enjoy the shore.`);
+  show('done', 'All done', `That was ${count(session.cycles, 'cycle')}. Enjoy the shore.`);
+}
+
+// While paused, time stands still at the moment of pausing. Resuming moves the
+// start of the session forward by the length of the pause.
+function pause() {
+  const now = Date.now();
+  if (session.paused) session.began += now - session.paused;
+  session.paused = session.paused ? 0 : now;
+  tick();
+}
+
+function skip() {
+  if (session.paused) pause();
+  session.began -= session.left;
+  endGlide();
+  tick();
 }
 
 function stop() {
-  if (document.body.dataset.phase === 'break') {
-    session.began -= session.left;
-    endGlide();
-    return tick();
-  }
   clearInterval(ticker);
   setTide(0, 0, 0);
   show('');
 }
 
-function show(phase, title = '', button = '', note = '') {
+function show(phase, title = '', note = '') {
   document.body.dataset.phase = phase;
   document.title = phase ? `${title} · Pomotide` : 'Pomotide';
   $('setup').hidden = !!phase;
   $('session').hidden = !phase;
   $('title').textContent = title;
   $('note').textContent = note;
-  $('stop').textContent = button;
 }
 
 function fillBuoys(full) {
@@ -428,7 +466,8 @@ function place(toLevel, toDepth) {
 function endGlide() {
   cancelAnimationFrame(glide);
   glide = 0;
-  document.body.classList.remove('glide', 'homeward');
+  document.body.classList.remove('glide');
+  delete document.body.dataset.sail;
 }
 
 // Small steps are smoothed by CSS. Big jumps, like skipping a break, glide to
@@ -440,11 +479,11 @@ function setTide(to, speed, toDepth = 1) {
   const from = level, fromDepth = depth;
   const jump = toDepth !== depth || Math.abs(to - from) > 0.05;
   document.body.classList.toggle('glide', jump);
-  document.body.classList.toggle('homeward', jump && to < from);
   if (!jump) return place(to, toDepth);
 
   const length = toDepth > depth ? 2000 : 4000;
   const goal = Math.min(1, Math.max(0, to + speed * length));
+  document.body.dataset.sail = to < from ? 'home' : 'out';
   const began = performance.now();
   glide = requestAnimationFrame(function step(time) {
     const t = Math.min(1, Math.max(0, (time - began) / length));
@@ -466,7 +505,9 @@ for (let n = 1; n <= 8; n++) {
 $('setup').oninput = choose;
 $('setup').onchange = ({ target }) => { if (target.type === 'number') target.value = times[target.id]; };
 $('start').onclick = start;
-$('stop').onclick = stop;
+$('pause').onclick = pause;
+$('skip').onclick = skip;
+$('stop').onclick = $('again').onclick = stop;
 describe();
 </script>
 </body>

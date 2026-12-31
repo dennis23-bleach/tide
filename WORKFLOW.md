@@ -1,9 +1,11 @@
 # Workflow
 
-- [x] **1. Update the prompt:** time left is always clear, the boat always in view.
-- [x] **2. Countdown.** Large, in the water and in the tab title.
-- [x] **3. Clear the middle.** Short labels only, no card over the boat.
-- [x] **4. Boat.** Bigger, a blue sail, whole boat visible at high tide.
-- [x] **5. Test in a real browser.** Countdown to the second, nothing over the
-      boat on 18 screen sizes, and everything from before.
-- [x] **6. Look at it** on computer and phone, at low, middle and high tide.
+- [x] **1. Update the prompt:** pause, skip and end, in focus and rest.
+- [x] **2. Buttons.** Three that fit under the countdown, also on the smallest
+      phones, with Pause standing out.
+- [x] **3. Pause.** Nothing is lost or gained, however long it lasts.
+- [x] **4. Skip to rest.** The tide comes in, the boat sails the right way round,
+      and the full rest follows.
+- [x] **5. Test in a real browser.** Every button in every state, long pauses, the
+      boat on every frame, 18 screen sizes, and everything from before.
+- [x] **6. Look at it.**

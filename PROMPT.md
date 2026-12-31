@@ -16,7 +16,9 @@ sea rises while you focus and goes back out while you rest.
    the bottom exactly when the break ends.
    **Time left** is always shown too: a large countdown, also in the tab title.
 4. **Progress.** Always clear which cycle this is and how many are left.
-5. **Stop or skip.** End the session early, or skip a break.
+5. **Pause, skip or end**, during focus and rest alike. Pausing freezes the
+   countdown and the tide for as long as the user likes, and says so. Skipping
+   goes to the full rest, or on to the next focus.
 6. **Finish.** A warm message after the last rest, and a way to start again.
 7. **No sound.**
 
@@ -50,14 +52,14 @@ sea rises while you focus and goes back out while you rest.
 
 ## Very light
 
-14. One HTML file, under 20 KB. Nothing to install or build.
+14. One HTML file, under 25 KB. Nothing to install or build.
 15. No requests after the page loads: no APIs, keys, libraries, fonts, images.
 16. Movement uses only what the graphics chip does cheaply, since the page
     stays open for hours.
 
 ## Limits
 
-17. No unrequested features. Specifically not: sound, pause, statistics,
+17. No unrequested features. Specifically not: sound, statistics,
     history, task lists, saved settings, themes, notifications.
 18. Hosted for free on GitHub Pages, straight from the main branch.
 
