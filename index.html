@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A pomodoro timer where the ocean is the clock.">
+<title>Tide</title>
+<link rel="icon" href="data:,">
+<style>
+@property --level { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+:root {
+  --mist: #d9ebf8;
+  --sky: #9ccbec;
+  --ocean: #2470b0;
+  --swell: #1b5f98;
+  --deep: #124c7d;
+  --ink: #143b5d;
+  --muted: #3d5d7d;
+  --low: clamp(5rem, 18dvh, 9rem); /* depth of the sea at low tide */
+  --edge: .08; /* how close the boat gets to the sides */
+  --span: 1; /* how much of one wave fits across the screen */
+  --amp: 1; /* height of the waves */
+}
+@media (max-height: 36rem) { :root { --amp: .6; } }
+@media (max-width: 60rem) { :root { --span: .5; } }
+@media (max-width: 40rem) { :root { --edge: .14; } }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  height: 100dvh;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font: 1.125rem/1.5 "URW Bookman", "Bookman Old Style", Georgia, serif;
+  text-align: center;
+}
+
+/* Words and controls */
+
+main {
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 max(1.25rem, env(safe-area-inset-right)) calc(var(--low) - 2rem * var(--amp)) max(1.25rem, env(safe-area-inset-left));
+  display: grid;
+  place-content: safe center;
+}
+section { animation: arrive 1.2s ease-out; }
+h1 { font-size: clamp(3.25rem, min(18vw, 13dvh), 7rem); font-weight: 400; line-height: 1; }
+h1 + p { margin: .75rem 0 1.5rem; color: var(--muted); }
+#times { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; width: min(25rem, 100vw - 2.5rem); margin: 0 auto 1.25rem; }
+fieldset { border: 0; padding: 0; }
+legend { width: 100%; font-size: 1.5rem; }
+#total { margin: 0 0 1.25rem; color: var(--muted); }
+
+button {
+  padding: .75rem 2rem .55rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ocean);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { button:hover { background: var(--deep); } }
+:focus-visible { outline: 3px solid var(--ocean); outline-offset: 3px; }
+
+[type=range] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: -.25rem 0;
+  background: linear-gradient(var(--sky) 0 0) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+::-webkit-slider-thumb { appearance: none; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--ocean); }
+::-moz-range-thumb { width: 1.375rem; height: 1.375rem; border: 0; border-radius: 50%; background: var(--ocean); }
+
+/* Buoys: choose cycles with them, then watch them fill */
+#picker { display: flex; justify-content: center; }
+[type=radio] {
+  appearance: none;
+  flex: 0 1 2.05rem;
+  min-width: 0;
+  height: 2.75rem;
+  background: radial-gradient(circle, var(--fill, #fff) .67rem, var(--ocean) .72rem .8rem, transparent .85rem);
+  cursor: pointer;
+}
+[type=radio]:checked, [type=radio]:has(~ :checked) { --fill: var(--ocean); }
+@media (pointer: coarse) {
+  [type=radio] { flex-basis: 2.75rem; }
+  ::-webkit-slider-thumb { width: 1.75rem; height: 1.75rem; }
+  ::-moz-range-thumb { width: 1.75rem; height: 1.75rem; }
+}
+#buoys i {
+  display: inline-block;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: .5rem .2rem 0;
+  border: 2px solid var(--ocean);
+  border-radius: 50%;
+  background: linear-gradient(var(--ocean) 0 0) bottom / 100% calc(var(--full, 0) * 100%) no-repeat #fff;
+}
+
+#session { justify-self: center; padding: clamp(1rem, 4dvh, 1.75rem) clamp(1.5rem, 6vw, 2.5rem); border-radius: 2rem; background: #fffffff2; }
+#session strong { display: block; font-size: 1.75rem; font-weight: 400; }
+#buoys { margin: .25rem 0 clamp(.75rem, 3dvh, 1.5rem); }
+
+/* Upright phones: one slider per row, as wide as the screen allows */
+@media (max-width: 30rem) and (min-height: 38rem) { #times { grid-template-columns: 1fr; gap: .25rem; } }
+
+/* Sideways phones: words and Start on the left, choices on the right */
+@media (max-height: 30rem) and (min-width: 35rem) {
+  #setup { display: grid; grid-template-columns: auto auto; gap: 0 6vw; align-items: center; }
+  #setup > * { margin-top: 0; margin-bottom: .25rem; }
+  h1 { align-self: end; }
+  h1 + p { align-self: start; }
+  #times { grid-area: 1 / 2; width: min(22rem, 46vw); }
+  fieldset { grid-area: 2 / 2; }
+  #total { grid-area: 3 / 2; }
+  #start { grid-area: 3 / 1; justify-self: center; }
+}
+
+/* Moon */
+
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  top: 50%;
+  left: 50%;
+  width: min(40rem, 82dvh, 130vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(var(--mist), #f3f9fd 80%);
+  box-shadow: 0 0 7rem var(--mist);
+  translate: -50% -50%;
+  animation: breathe 9s ease-in-out infinite alternate;
+}
+
+/* Sea: --level goes from 0 (low tide) to 1 (high tide) */
+
+#sea {
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 100dvh;
+  transform: translateY(calc((1 - var(--level)) * (100dvh - var(--low))));
+}
+[data-phase] :is(#sea, #boat) { transition: transform 1s linear; }
+.glide[data-phase] #sea { transition: --level 4s ease-in-out; }
+
+.wave { position: absolute; inset: var(--top) 0 0; color: var(--color); }
+.wave::after { content: ""; position: absolute; inset: calc(var(--size) - 1px) 0 0; background: currentColor; }
+.wave svg {
+  position: absolute;
+  left: 0;
+  width: calc(200% / var(--span));
+  height: var(--size);
+  fill: currentColor;
+  animation: drift var(--time) var(--from) linear infinite;
+}
+
+/* The boat follows the same curve as the front wave (size 4rem, 24s, from -5s) */
+#boat {
+  position: absolute;
+  top: calc(3rem * var(--amp));
+  transform: translateX(calc(100vw * (var(--edge) + var(--level) * (1 - 2 * var(--edge)))));
+}
+.glide[data-phase] #boat { transition: none; }
+#boat svg {
+  display: block;
+  width: 4.25rem;
+  margin: -3.5rem 0 0 -2.125rem;
+  transition: scale 1.5s;
+  animation: bob 24s infinite, tilt 24s ease-in-out infinite;
+  animation-delay: calc(-1s * (5 + 24 * var(--span) * (var(--edge) + var(--level) * (1 - 2 * var(--edge)))));
+}
+[data-phase=break] #boat svg { scale: -1 1; }
+
+.swim { position: absolute; left: 0; overflow: visible; animation: swim var(--time) var(--from) linear infinite; }
+
+@keyframes arrive { from { opacity: 0; translate: 0 1rem; } }
+@keyframes breathe { to { scale: 1.04; } }
+@keyframes drift { to { transform: translateX(-50%); } }
+@keyframes swim { from { transform: translateX(105vw); } to { transform: translateX(-22rem); } }
+@keyframes bob {
+  0%, 100% { translate: 0 calc(2.8rem * var(--amp)); animation-timing-function: cubic-bezier(.613, 0, .645, 1); }
+  25.83% { translate: 0 calc(.6rem * var(--amp)); animation-timing-function: cubic-bezier(.333, 0, .424, 1); }
+  53.33% { translate: 0 calc(3.133rem * var(--amp)); animation-timing-function: cubic-bezier(.76, 0, .64, 1); }
+  74.17% { translate: 0 calc(1.2rem * var(--amp)); animation-timing-function: cubic-bezier(.29, 0, .419, 1); }
+}
+@keyframes tilt {
+  0%, 25.83%, 53.33%, 74.17%, 100% { rotate: 0deg; }
+  15% { rotate: -9deg; }
+  37% { rotate: 7deg; }
+  65% { rotate: -9deg; }
+  84% { rotate: 6deg; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before { animation-play-state: paused !important; } section { animation: none; } }
+</style>
+</head>
+<body>
+
+<div id="sea" aria-hidden="true">
+  <div class="wave" style="--top:0rem; --size:calc(6rem * var(--amp)); --color:var(--mist); --time:46s; --from:0s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><path id="w" d="M0 84C190 84 200 18 310 18S450 94 640 94 800 36 890 36 1020 84 1200 84C1390 84 1400 18 1510 18S1650 94 1840 94 2000 36 2090 36 2220 84 2400 84V121H0Z"/></svg></div>
+  <div class="wave" style="--top:calc(1.5rem * var(--amp)); --size:calc(5rem * var(--amp)); --color:var(--sky); --time:34s; --from:-12s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><use href="#w"/></svg></div>
+  <div id="boat"><svg viewBox="0 0 60 54"><path d="M29 2V37H8ZM33 10V37H51Z" fill="#fff" stroke="#2470b0" stroke-width="2" stroke-linejoin="round"/><path d="M3 41H57L48 53H13Z" fill="#143b5d"/></svg></div>
+  <div class="wave" id="front" style="--top:calc(3rem * var(--amp)); --size:calc(4rem * var(--amp)); --color:var(--ocean); --time:24s; --from:-5s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><use href="#w"/></svg></div>
+  <svg class="swim" style="top:22%; width:min(11rem, 34dvh); --time:75s; --from:-30s" viewBox="0 0 170 80" fill="#6fb0de">
+    <path id="f" d="M0 10Q13-1 27 8L37 2Q33 10 37 18L27 12Q13 21 0 10Z"/><use href="#f" x="48" y="22"/><use href="#f" x="60" y="-4"/><use href="#f" x="20" y="44"/><use href="#f" x="104" y="14"/><use href="#f" x="88" y="50"/>
+  </svg>
+  <div class="wave" style="--top:38%; --size:6rem; --color:var(--swell); --time:40s; --from:-26s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><use href="#w"/></svg></div>
+  <div class="wave" style="--top:64%; --size:6rem; --color:var(--deep); --time:52s; --from:-9s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><use href="#w"/></svg></div>
+  <svg class="swim" style="top:79%; width:min(17rem, 45dvh); --time:110s; --from:-45s" viewBox="0 0 200 84" fill="#2470b0">
+    <path d="M6 46C6 22 44 10 88 14 126 17 150 34 168 40 176 36 182 24 196 20 192 30 190 38 184 44 190 50 194 58 194 66 184 62 176 54 168 50 150 62 112 72 72 70 34 68 8 62 6 46Z"/>
+    <path d="M12 54C32 62 58 62 84 69 62 73 20 70 12 54Z" fill="#9ccbec"/><path d="M66 58C72 72 86 82 102 82 100 72 92 62 84 57Z" fill="#1b5f98"/><circle cx="34" cy="43" r="2.4" fill="#fff"/>
+  </svg>
+</div>
+
+<main>
+  <section id="setup">
+    <h1>Tide</h1>
+    <p>Focus as it rises, rest as it falls.</p>
+    <div id="times">
+      <label><span id="focus-label"></span><input id="focus" type="range" min="5" max="90" step="5" value="25" autocomplete="off"></label>
+      <label><span id="rest-label"></span><input id="rest" type="range" min="1" max="30" value="5" autocomplete="off"></label>
+    </div>
+    <fieldset><legend id="cycles"></legend><div id="picker"></div></fieldset>
+    <p id="total"></p>
+    <button id="start">Start</button>
+  </section>
+  <section id="session" hidden>
+    <p role="status"><strong id="title"></strong><span id="note"></span></p>
+    <div id="buoys" aria-hidden="true"></div>
+    <button id="stop"></button>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MINUTE = 60000;
+let session, ticker, level = 0, glideEnds = 0;
+
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function plan() {
+  const [focus, rest, cycles] = [$('focus'), $('rest'), document.querySelector(':checked')].map((el) => Number(el.value));
+  const phases = [];
+  for (let cycle = 1; cycle <= cycles; cycle++) {
+    phases.push({ name: 'focus', cycle, minutes: focus });
+    if (cycle < cycles) phases.push({ name: 'break', cycle, minutes: rest });
+  }
+  return { focus, rest, cycles, phases };
+}
+
+function describe() {
+  const { focus, rest, cycles, phases } = plan();
+  const minutes = phases.reduce((sum, phase) => sum + phase.minutes, 0);
+  const hours = Math.floor(minutes / 60);
+  $('focus-label').textContent = `Focus ${focus} min`;
+  $('rest-label').textContent = `Rest ${rest} min`;
+  $('cycles').textContent = count(cycles, 'cycle');
+  $('total').textContent = [hours && count(hours, 'hour'), minutes % 60 && count(minutes % 60, 'minute')]
+    .filter(Boolean).join(' ');
+}
+
+/* Running: everything is worked out from the clock, so it can't fall behind */
+
+function start() {
+  session = { ...plan(), began: Date.now() };
+  $('buoys').innerHTML = '<i></i>'.repeat(session.cycles);
+  ticker = setInterval(tick, 1000);
+  tick();
+}
+
+function tick() {
+  let over = Date.now() - session.began;
+  const phase = session.phases.find(({ minutes }) => (over -= minutes * MINUTE) < 0);
+  if (!phase) return finish();
+  session.left = -over;
+  const done = 1 + over / (phase.minutes * MINUTE);
+  const focusing = phase.name === 'focus';
+  setTide(focusing ? done : 1 - done);
+  fillBuoys(phase.cycle - 1 + (focusing ? done : 1));
+  if (phase === session.phase) return;
+  session.phase = phase;
+  if (focusing) {
+    show('focus', `Cycle ${phase.cycle} of ${session.cycles}`, 'Focus until the tide is in.', 'End early');
+  } else {
+    show('break', `Rest for ${count(phase.minutes, 'minute')}`, 'The tide is going out.', 'Skip the break');
+  }
+}
+
+function finish() {
+  clearInterval(ticker);
+  setTide(0, true);
+  fillBuoys(session.cycles);
+  show('done', 'All done', `That was ${count(session.cycles, 'cycle')}. Enjoy the shore.`, 'Start again');
+}
+
+function stop() {
+  if (document.body.dataset.phase === 'break') {
+    session.began -= session.left;
+    glideEnds = 0;
+    return tick();
+  }
+  clearInterval(ticker);
+  setTide(0, true);
+  show('');
+}
+
+function show(phase, title = '', note = '', button = '') {
+  document.body.dataset.phase = phase;
+  document.title = phase ? `${title} · Tide` : 'Tide';
+  $('setup').hidden = !!phase;
+  $('session').hidden = !phase;
+  $('title').textContent = title;
+  $('note').textContent = note;
+  $('stop').textContent = button;
+}
+
+function fillBuoys(full) {
+  [...$('buoys').children].forEach((buoy, i) => {
+    buoy.style.setProperty('--full', Math.min(1, Math.max(0, full - i)));
+  });
+}
+
+// Small steps are smoothed over a second. Big jumps, like skipping a break,
+// glide for four seconds, and ticks wait until that is over.
+function setTide(to, now) {
+  if (!now && performance.now() < glideEnds) return;
+  const jump = Math.abs(to - level) > 0.02;
+  document.body.classList.toggle('glide', jump);
+  if (jump) glideEnds = performance.now() + 4000;
+  level = to;
+  $('sea').style.setProperty('--level', to);
+}
+
+for (let n = 1; n <= 8; n++) {
+  $('picker').insertAdjacentHTML('beforeend',
+    `<input type="radio" name="cycles" value="${n}" aria-label="${count(n, 'cycle')}"${n === 4 ? ' checked' : ''} autocomplete="off">`);
+}
+$('setup').oninput = describe;
+$('start').onclick = start;
+$('stop').onclick = stop;
+describe();
+</script>
+</body>
+</html>

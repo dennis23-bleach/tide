@@ -1,0 +1,64 @@
+# Prompt
+
+Build **Tide**, a very light pomodoro site where the ocean is the clock. The
+sea rises while you focus and goes back out while you rest.
+
+## Must do
+
+1. **The user decides** the focus time (5 to 90 minutes), the rest time (1 to
+   30 minutes) and the number of cycles (1 to 8), and sees how long that takes
+   in all. It starts at the classic 25, 5 and 4.
+2. **Pomodoro.** Each cycle is one focus, then one rest, exactly as long as the
+   user chose. No rest after the last cycle.
+3. **The tide is the clock.** It reaches the top exactly when focus ends, and
+   the bottom exactly when the break ends. No ticking numbers.
+4. **Progress.** Always clear which cycle this is and how many are left.
+5. **Stop or skip.** End the session early, or skip a break.
+6. **Finish.** A warm message after the last cycle, and a way to start again.
+7. **No sound.**
+
+## Captivating
+
+8. A big, pale moon behind the words, with the waves in front of it.
+9. A small sailboat that truly rides the front wave. It crosses the page as you
+   focus and sails home as you rest.
+10. The sea has life in it: fish, then a whale near the bottom. They only come
+    into view when the water is deep enough, so the end of a focus is a reward.
+11. All of it slow and in quiet blues. It should be lovely to glance at and
+    easy to ignore.
+
+## Look and feel
+
+12. White page, blue as the only colour, large areas of blue always wavy.
+13. Minimalistic, warm and cozy: few words, soft serif type, rounded controls.
+
+## Phones and tablets
+
+- Everything fits without scrolling on phones and tablets, upright or sideways,
+  including the space lost to browser bars.
+- Made for thumbs: controls at least 44 px tall, sliders full width on phones.
+- Sideways phones get two columns and a shallower sea.
+- The scene keeps its shape: gentle waves, the whole boat in view, nothing
+  hidden behind a notch.
+
+## Very light
+
+14. One HTML file, under 15 KB. Nothing to install or build.
+15. No requests after the page loads: no APIs, keys, libraries, fonts, images.
+16. Movement uses only what the graphics chip does cheaply, since the page
+    stays open for hours.
+
+## Limits
+
+17. No unrequested features. Specifically not: sound, pause, statistics,
+    history, task lists, saved settings, themes, notifications.
+18. Runs on this PC only. Tracked in a local git repo, not deployed anywhere.
+
+## Needed for it to "just work"
+
+- Time comes from the clock, so it stays right in a background tab or after the
+  PC sleeps.
+- The tab title shows the current cycle or break.
+- Words and buttons stay readable whether white or blue is behind them.
+- Works by keyboard. For people who have turned animations
+  off, only the tide itself moves.
