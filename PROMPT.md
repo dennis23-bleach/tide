@@ -18,7 +18,8 @@ sea rises while you focus and goes back out while you rest.
 4. **Progress.** Always clear which cycle this is and how many are left.
 5. **Pause, skip or end**, during focus and rest alike. Pausing freezes the
    countdown and the tide for as long as the user likes, and says so. Skipping
-   goes to the full rest, or on to the next focus.
+   goes to the full rest, or on to the next focus. Pause is one round button
+   next to the countdown, with a pause or a play symbol.
 6. **Finish.** A warm message after the last rest, and a way to start again.
 7. **No sound.**
 
