@@ -5,9 +5,11 @@ sea rises while you focus and goes back out while you rest.
 
 ## Must do
 
-1. **The user decides** the focus time (5 to 90 minutes), the rest time (1 to
-   30 minutes) and the number of cycles (1 to 8), and sees how long that takes
-   in all. It starts at the classic 25, 5 and 4.
+1. **The user decides** the focus time, the rest time and the number of cycles
+   (1 to 8), and sees how long that takes in all. It starts at the classic 25,
+   5 and 4. Times are typed (any whole number from 1 to 240 minutes) or picked
+   quickly with a slider. The two always agree, and a mistyped time never
+   breaks the page.
 2. **Pomodoro.** Each cycle is one focus, then one rest, exactly as long as the
    user chose. No rest after the last cycle.
 3. **The tide is the clock.** It reaches the top exactly when focus ends, and
@@ -21,7 +23,8 @@ sea rises while you focus and goes back out while you rest.
 
 8. A big, pale moon behind the words, with the waves in front of it.
 9. A small sailboat that truly rides the front wave. It crosses the page as you
-   focus and sails home as you rest.
+   focus and sails home as you rest. It stays on the wave and faces the way it
+   sails at all times, also when a break is skipped or a session ends early.
 10. The sea has life in it: fish, then a whale near the bottom. They only come
     into view when the water is deep enough, so the end of a focus is a reward.
 11. All of it slow and in quiet blues. It should be lovely to glance at and
@@ -43,7 +46,7 @@ sea rises while you focus and goes back out while you rest.
 
 ## Very light
 
-14. One HTML file, under 15 KB. Nothing to install or build.
+14. One HTML file, under 20 KB. Nothing to install or build.
 15. No requests after the page loads: no APIs, keys, libraries, fonts, images.
 16. Movement uses only what the graphics chip does cheaply, since the page
     stays open for hours.
