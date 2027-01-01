@@ -16,7 +16,8 @@
   --ink: #143b5d;
   --muted: #3d5d7d;
   --low: clamp(5rem, 18dvh, 9rem); /* depth of the sea at low tide */
-  --from: .22; /* where the boat starts, as a part of the screen width */
+  --dock: .34; /* where the boat lies beside the home shore, as a part of the screen width */
+  --from: .22; /* where it starts to cross the page */
   --edge: .08; /* how close it gets to the right side */
   --span: 1; /* how much of one wave fits across the screen */
   --amp: 1; /* height of the waves */
@@ -25,6 +26,7 @@
   --moon: 0; /* 0 is a moon in the middle, 1 is the next one */
   --voyage: 0; /* how far the boat has come since the page opened */
   --isle: 4; /* the island: 0 when the boat arrives, 4 when it lies on the other side, ready to leave */
+  --harbor: 1; /* 1 when the boat lies there */
   --moored: 0; /* 1 when the boat has arrived */
   --berth: .28; /* how far it sails to the right for that */
   --land: min(42vw, 74dvh); /* width of the first big island */
@@ -36,9 +38,9 @@
   --top-gap: calc(.85 * var(--boat) - 3.6rem * var(--amp)); /* keeps the mast in view at high tide */
 }
 @media (max-height: 36rem) { :root { --amp: .6; --boat: 4.25rem; } }
-@media (max-width: 60rem) { :root { --span: .5; --land: min(54vw, 50dvh); --berth: .24; } }
-@media (max-width: 40rem) { :root { --from: .22; --edge: .14; --boat: 4.5rem; --panel: 12.25rem; --land: min(80vw, 110dvh - 19rem); --berth: .14; } }
-@media (max-height: 30rem) and (min-width: 35rem) { :root { --panel: 6.5rem; --land: 68dvh; --berth: .48; } }
+@media (max-width: 60rem) { :root { --span: .5; --land: min(54vw, 50dvh); --dock: .42; --berth: .24; } }
+@media (max-width: 40rem) { :root { --dock: .54; --edge: .14; --boat: 4.5rem; --panel: 12.25rem; --land: min(80vw, 110dvh - 19rem); --berth: .14; } }
+@media (max-height: 30rem) and (min-width: 35rem) { :root { --panel: 6.5rem; --land: 68dvh; --dock: .36; --berth: .48; } }
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -145,7 +147,7 @@ label { display: block; white-space: nowrap; }
   background: #124c7de6;
   color: #fff;
   text-align: left;
-  animation: arrive 1s .8s ease-out both;
+  animation: arrive .8s 1.8s ease-out both; /* once the sea has risen */
 }
 #title { grid-area: title; font-size: 1.25rem; white-space: nowrap; }
 #clock { grid-area: clock; font-size: 4rem; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -193,6 +195,13 @@ label { display: block; white-space: nowrap; }
 /* Upright phones: one slider per row, as wide as the screen allows */
 @media (max-width: 30rem) and (min-height: 38rem) { #times { grid-template-columns: 1fr; gap: .25rem; } }
 
+/* Short ones: Start goes next to the total, to leave room for the boat */
+@media (max-width: 30rem) and (max-height: 41rem) {
+  #total, #start { display: inline-block; vertical-align: middle; }
+  #total { max-width: 9rem; margin: 0 1rem 0 0; }
+}
+@media (max-width: 30rem) and (max-height: 36rem) { :root { --boat: 4rem; } main { padding-bottom: calc(var(--low) + 1rem); } }
+
 /* Sideways phones: words on the left above the shore, choices and Start on the right */
 @media (max-height: 30rem) and (min-width: 35rem) {
   #setup { display: grid; grid-template-columns: auto auto; gap: 0 6vw; align-items: center; }
@@ -232,9 +241,9 @@ label { display: block; white-space: nowrap; }
 
 #sea {
   /* Rushing forward is time running ahead, for everything in the water alike */
-  --ahead: calc(24s * var(--span) * ((1 - var(--from) - var(--edge)) * var(--pan) + .2 * var(--voyage)));
+  --ahead: calc(24s * var(--span) * ((1 - var(--from) - var(--edge)) * var(--pan) + .14 * var(--voyage)));
   /* Where the boat is, as a part of the screen width */
-  --x: calc(var(--from) + var(--level) * (1 - var(--from) - var(--edge)) + var(--berth) * var(--moored));
+  --x: calc(var(--from) + var(--level) * (1 - var(--from) - var(--edge)) + var(--berth) * var(--moored) + (var(--dock) - var(--from)) * var(--harbor));
   position: fixed;
   z-index: -1;
   inset: 0 0 auto;
@@ -270,11 +279,14 @@ label { display: block; white-space: nowrap; }
 }
 
 /* One island at a time, each bigger than the last. It lies still in the water
-   while the boat sails up to it, past it and away. The land goes on below the
-   picture, for when the water is low. */
+   while the boat sails up to it, past it and away. Up close it is at its biggest.
+   At home it is small enough for all of it to fit beside the boat. The land goes
+   on below the picture, for when the water is low. */
 #island {
   --size: .6;
-  --width: calc(var(--land) * var(--size));
+  --close: calc(var(--land) * var(--size));
+  --home: min(var(--close), 100vw * var(--dock) - .3 * var(--boat) - .5rem);
+  --width: calc(var(--home) + var(--moored) * (var(--close) - var(--home)));
   position: absolute;
   left: 0;
   bottom: calc(100% - 4.9rem * var(--amp));
@@ -283,7 +295,8 @@ label { display: block; white-space: nowrap; }
   fill: #fff;
   stroke: var(--ink);
   stroke-width: calc(var(--boat) / 32);
-  transform: translateX(calc(100vw * (var(--from) + var(--berth)) + .3 * var(--boat) - var(--isle) / 4 * (100vw * var(--berth) + .6 * var(--boat) + var(--width))));
+  transform: translateX(calc(100vw * var(--dock) - .3 * var(--boat) - var(--home) + (4 - var(--isle)) * 14vw
+    + var(--moored) * (100vw * (var(--from) + var(--berth) - var(--dock)) + .6 * var(--boat) + var(--home) - 56vw)));
 }
 #island[data-size="1"] { --size: 1; }
 #island[data-size="2"] { --size: 1.2; }
@@ -334,10 +347,10 @@ path:not([stroke], #symbol), circle { vector-effect: non-scaling-stroke; }
       <path id="beach" d="M-70 176C-6 132 30 107 90 106 160 104 210 104 244 107 300 112 336 140 390 176V260H-70Z" fill="#f3f9fd"/>
     </defs>
     <g class="s0"><path class="hill" d="M100 150C140 108 190 80 228 84 270 90 296 120 330 150Z" fill="#6aaedd"/><use href="#beach"/><use href="#tree" transform="translate(204 110)scale(1.5)"/><use href="#hut" transform="translate(252 112)scale(1.7)"/></g>
-    <g class="big"><path class="hill" d="M20 150C60 104 84 50 150 46 212 44 240 88 330 146V160H0Z" fill="#6aaedd"/><path class="hill" d="M160 146C192 98 222 78 250 84 284 92 306 124 350 150V160H160Z" fill="#4a93cd"/><use href="#light" x="188" y="64"/><use href="#tree" x="228" y="94"/><use href="#tree" x="250" y="98"/><use href="#beach"/></g>
-    <g class="s1"><use href="#hut" x="278" y="118"/><use href="#house" x="124" y="111"/></g>
-    <g class="s2"><use href="#hut" x="284" y="119"/><use href="#manor" x="120" y="109"/></g>
-    <g class="s3"><use href="#hut" x="289" y="120"/><use href="#castle" x="108" y="107"/></g>
+    <g class="big"><path class="hill" d="M20 150C60 104 84 50 150 46 212 44 240 88 330 146V160H0Z" fill="#6aaedd"/><path class="hill" d="M160 146C192 98 222 78 250 84 284 92 306 124 350 150V160H160Z" fill="#4a93cd"/><use href="#light" x="188" y="64"/><use href="#tree" x="228" y="94"/><use href="#tree" x="250" y="98"/><use href="#beach"/><use href="#hut" x="275" y="117"/></g>
+    <g class="s1"><use href="#house" x="124" y="111"/></g>
+    <g class="s2"><use href="#manor" x="120" y="109"/></g>
+    <g class="s3"><use href="#castle" x="108" y="107"/></g>
   </svg>
   <div id="boat"><svg viewBox="0 0 60 54"><path d="M29 2V37H8Z" fill="#fff" stroke="#143b5d" stroke-width="2" stroke-linejoin="round"/><path d="M3 41H57L48 53H13Z" fill="#143b5d"/><path d="M33 10V37H51Z" fill="#2470b0" stroke="#143b5d" stroke-width="2" stroke-linejoin="round"/></svg></div>
   <div class="wave" id="front" style="--top:calc(3rem * var(--amp)); --size:calc(4rem * var(--amp)); --color:var(--ocean); --time:24s; --since:-5s"><svg viewBox="0 0 2400 120" preserveAspectRatio="none"><use href="#w"/></svg></div>
@@ -389,7 +402,7 @@ const MINUTE = 60000, LONGEST = 99;
 const home = document.title;
 const times = { focus: 25, rest: 5 }; // the last good entries
 let session, ticker, glide = 0; // glide: the frame being waited for, or 0
-let scene = { level: 0, depth: 0, pan: 0, moon: 0, moored: 0, voyage: 0 };
+let scene = { level: 0, depth: 0, pan: 0, moon: 0, moored: 0, harbor: 1, voyage: 0 };
 const shores = [0]; // how big each island on the way is, from 0 to 3
 
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -453,7 +466,7 @@ function tick() {
   setScene(() => {
     const done = Math.min(1, 1 - (end - passed()) / (phase.minutes * MINUTE));
     const tide = focusing ? { level: done, moon: session.moon } : { level: 1 - ease(done), moon: session.moon + ease(done) };
-    return { ...tide, moored: 0, voyage: session.voyage };
+    return { ...tide, moored: 0, harbor: 0, voyage: session.voyage };
   });
   const name = focusing ? 'Focus' : 'Rest';
   const label = session.paused ? `${name} paused` : `${name} ${phase.cycle} of ${session.cycles}`;
@@ -525,7 +538,7 @@ const next = (place) => place + LAP * Math.ceil((scene.voyage - place) / LAP);
 const island = (voyage) => Math.floor((voyage + LAP - SEA) / LAP);
 
 function land(voyage, moored) {
-  const goal = { level: 0, moon: Math.ceil(scene.moon), moored, voyage };
+  const goal = { level: 0, moon: Math.ceil(scene.moon), moored, harbor: 1 - moored, voyage };
   setScene(() => goal, 0);
 }
 
@@ -534,8 +547,8 @@ const ease = (t) => t * t * (3 - 2 * t);
 function place(now) {
   const newMoon = Math.floor(now.moon) > Math.floor(scene.moon);
   scene = now;
-  const { level, depth, pan, moored, voyage } = scene;
-  const values = { level, depth, pan, moored, voyage, isle: (voyage + LAP - SEA) % LAP - SEA };
+  const { voyage } = scene;
+  const values = { ...scene, isle: (voyage + LAP - SEA) % LAP - SEA };
   $('island').dataset.size = shores[island(voyage)] ?? 0;
   for (const name in values) $('sea').style.setProperty(`--${name}`, values[name]);
   // Once the next moon is in the middle it becomes this one, without being seen
@@ -570,15 +583,18 @@ function setScene(at, depth = 1) {
 
   const pan = from.pan + Math.max(0, from.level - to.level);
   const length = Math.min(9000, Math.max(4000, 1400 * (to.voyage - from.voyage)));
-  const lengths = { voyage: length, moored: length, depth: depth ? 2000 : 4000 };
+  const wait = depth > from.depth ? 2600 : 0; // at the start the sea rises first, then the boat leaves
+  const sail = [wait, length];
+  const spans = { voyage: sail, moored: sail, harbor: sail, depth: [0, depth ? 1800 : 4000] };
   const began = performance.now();
   glide = requestAnimationFrame(function step(time) {
     const now = { ...to, ...at(), pan };
     for (const name in now) {
-      const t = Math.min(1, Math.max(0, (time - began) / (lengths[name] ?? 4000)));
+      const [after, take] = spans[name] ?? [0, 4000];
+      const t = Math.min(1, Math.max(0, (time - began - after) / take));
       now[name] = from[name] + (now[name] - from[name]) * ease(t);
     }
-    if (time - began < length) {
+    if (time - began < wait + length) {
       place(now);
       glide = requestAnimationFrame(step);
     } else {

@@ -21,14 +21,17 @@ sea rises while you focus and goes back out while you rest.
    goes to the full rest, or on to the next focus. Pause is one round button
    next to the countdown, with a pause or a play symbol.
 6. **From shore to shore.** On the home page the boat lies beside a small shore
-   with a little hut. When the timer starts it leaves: the shore falls away
-   behind it. After the last rest the boat sails right and a bigger shore comes
-   into view, with a bigger house, next to a warm message and a way to start
-   again. The next voyage leaves from there, so every finished session reaches a
-   bigger shore than the last: first a tall house, then a manor, then a castle.
-   After that it stays a castle. No treasure, only houses. Ending early brings
-   the boat to a shore no bigger than the one it left. A shore at rest never
-   touches words or buttons, and one that passes by stays behind them.
+   with a little hut. The whole shore is in view there, on every screen and
+   however big it is. It stays in full view when the timer starts: first the sea
+   rises and the countdown appears under it, never over it. Then the boat leaves
+   and the shore falls away behind it. After the last rest the boat sails right
+   and a bigger shore comes into view, with a bigger house, next to a warm
+   message and a way to start again. The next voyage leaves from there, so every
+   finished session reaches a bigger shore than the last: first a tall house,
+   then a manor, then a castle. After that it stays a castle. No treasure, only
+   houses. Ending early brings the boat to a shore no bigger than the one it
+   left. A shore at rest never touches words or buttons, and one that passes by
+   stays behind them.
 7. **No sound.**
 
 ## Captivating
