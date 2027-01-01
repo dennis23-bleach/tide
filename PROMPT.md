@@ -59,22 +59,32 @@ sea rises while you focus and goes back out while you rest.
 
 ## Very light
 
-14. One HTML file, under 25 KB. Nothing to install or build.
+14. One HTML file, under 26 KB, and one tiny icon file. Nothing to install or
+    build.
 15. No requests after the page loads: no APIs, keys, libraries, fonts, images.
 16. Movement uses only what the graphics chip does cheaply, since the page
     stays open for hours.
 
+## Easy to find
+
+17. The page says in plain words what it is, so that people searching for an
+    ocean pomodoro timer can find it: in the title, in the description shown in
+    search results, and in one short line on the home page. Everything it claims
+    there is true.
+18. A small wave icon, for search results and the browser tab.
+
 ## Limits
 
-17. No unrequested features. Specifically not: sound, statistics,
+19. No unrequested features. Specifically not: sound, statistics,
     history, task lists, saved settings, themes, notifications.
-18. Hosted for free on GitHub Pages, straight from the main branch.
+20. Hosted for free on GitHub Pages, straight from the main branch.
 
 ## Needed for it to "just work"
 
 - Time comes from the clock, so it stays right in a background tab or after the
   PC sleeps.
-- The tab title shows the current cycle or break.
+- The tab title shows the current cycle or break, and the site's full title on
+  the home page.
 - Words and buttons stay readable whether white or blue is behind them.
 - Works by keyboard. For people who have turned animations
   off, only the tide itself moves.
