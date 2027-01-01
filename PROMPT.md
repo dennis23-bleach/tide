@@ -20,10 +20,16 @@ sea rises while you focus and goes back out while you rest.
    countdown and the tide for as long as the user likes, and says so. Skipping
    goes to the full rest, or on to the next focus. Pause is one round button
    next to the countdown, with a pause or a play symbol.
-6. **Finish.** After the last rest the boat sails right and a shore comes into
-   view: a small island with a beach, a cottage and a lighthouse. The boat stops
-   beside it, next to a warm message and a way to start again. Starting again
-   sails on past the island. Ending early skips the shore.
+6. **From shore to shore.** On the home page the boat lies beside a small shore
+   with a little hut. When the timer starts it leaves: the shore falls away
+   behind it. After the last rest the boat sails right and a bigger shore comes
+   into view, with a bigger house and treasure on the beach, next to a warm
+   message and a way to start again. The next voyage leaves from there, so every
+   finished session reaches a bigger shore than the last: first a tall house and
+   a treasure chest, then a manor and more treasure, then a castle and a hoard.
+   After that it stays a castle. Ending early brings the boat to a shore no
+   bigger than the one it left. A shore at rest never touches words or buttons,
+   and one that passes by stays behind them.
 7. **No sound.**
 
 ## Captivating
@@ -59,7 +65,7 @@ sea rises while you focus and goes back out while you rest.
 
 ## Very light
 
-14. One HTML file, under 26 KB, and one tiny icon file. Nothing to install or
+14. One HTML file, under 30 KB, and one tiny icon file. Nothing to install or
     build.
 15. No requests after the page loads: no APIs, keys, libraries, fonts, images.
 16. Movement uses only what the graphics chip does cheaply, since the page

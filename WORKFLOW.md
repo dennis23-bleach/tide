@@ -1,8 +1,10 @@
 # Workflow
 
-- [x] **1. Update the prompt:** easy to find in search.
-- [x] **2. Title, description and one line** on the home page.
-- [x] **3. Wave icon**, clear at the size of a browser tab.
-- [x] **4. Test in a real browser:** the home page on 18 screen sizes, the title
-      before, during and after a session, and everything from before.
+- [x] **1. Update the prompt:** from a small shore to bigger ones.
+- [x] **2. Draw the shores:** a hut, then a house, a manor and a castle, with more
+      treasure each time. All in blue and white.
+- [x] **3. Leaving, arriving, leaving again.** The boat always sails forward and
+      stays on the wave.
+- [x] **4. Test in a real browser:** on every frame, all four shores on 18 screen
+      sizes, skipping, pausing and ending early, and everything from before.
 - [x] **5. Look at it** on computer, phone and tablet.
