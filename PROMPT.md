@@ -23,13 +23,12 @@ sea rises while you focus and goes back out while you rest.
 6. **From shore to shore.** On the home page the boat lies beside a small shore
    with a little hut. When the timer starts it leaves: the shore falls away
    behind it. After the last rest the boat sails right and a bigger shore comes
-   into view, with a bigger house and treasure on the beach, next to a warm
-   message and a way to start again. The next voyage leaves from there, so every
-   finished session reaches a bigger shore than the last: first a tall house and
-   a treasure chest, then a manor and more treasure, then a castle and a hoard.
-   After that it stays a castle. Ending early brings the boat to a shore no
-   bigger than the one it left. A shore at rest never touches words or buttons,
-   and one that passes by stays behind them.
+   into view, with a bigger house, next to a warm message and a way to start
+   again. The next voyage leaves from there, so every finished session reaches a
+   bigger shore than the last: first a tall house, then a manor, then a castle.
+   After that it stays a castle. No treasure, only houses. Ending early brings
+   the boat to a shore no bigger than the one it left. A shore at rest never
+   touches words or buttons, and one that passes by stays behind them.
 7. **No sound.**
 
 ## Captivating
